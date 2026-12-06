@@ -23,5 +23,26 @@ duckdb.execute(
     {"data": data}
 )
 
-duckdb.sql("SELECT * FROM results").show()
+
+# 5 most recent failures
+query = """
+SELECT *
+FROM results AS r
+WHERE r.test_result IS false
+ORDER BY r.date DESC
+LIMIT 5
+"""
+duckdb.sql(query).show()
+
+# What was the pass rate over the past year for each equipment?
+query = """
+SELECT
+    equipment_id,
+    ROUND(AVG(test_result::INT) * 100, 2) AS test_percent
+FROM results AS r
+WHERE r.date BETWEEN '2026-01-01' AND '2026-12-31'
+GROUP BY r.equipment_id
+"""
+duckdb.sql(query).show()
+
 
